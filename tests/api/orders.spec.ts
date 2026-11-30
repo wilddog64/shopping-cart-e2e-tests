@@ -201,14 +201,8 @@ test.describe('Order API', () => {
       await client.updateOrderStatus(order.id, 'SHIPPED')
 
       // Try to cancel - should fail
-      try {
-        await client.cancelOrder(order.id, 'Too late')
-        // If we get here, the test should fail
-        expect(true).toBe(false)
-      } catch (error) {
-        // Expected to fail
-        expect(error).toBeDefined()
-      }
+      await expect(client.cancelOrder(order.id, 'Too late')).rejects.toThrow(/^HTTP 400 .*"code":"INVALID_STATE".*Cannot cancel order in status/)
+      expect((await client.getOrder(order.id)).status).toBe('SHIPPED')
     })
   })
 

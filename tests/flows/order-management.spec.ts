@@ -123,14 +123,7 @@ test.describe('Order Management Flow', () => {
       await orderClient.updateOrderStatus(order.id, 'PROCESSING')
       await orderClient.updateOrderStatus(order.id, 'SHIPPED')
 
-      try {
-        await orderClient.cancelOrder(order.id, 'Too late')
-        // Should not reach here
-        expect(true).toBe(false)
-      } catch (error) {
-        // Expected - shipped orders cannot be cancelled
-        expect(error).toBeDefined()
-      }
+      await expect(orderClient.cancelOrder(order.id, 'Too late')).rejects.toThrow(/^HTTP 400 .*"code":"INVALID_STATE".*Cannot cancel order in status/)
 
       // Verify order is still shipped
       const unchangedOrder = await orderClient.getOrder(order.id)
@@ -144,12 +137,7 @@ test.describe('Order Management Flow', () => {
       await orderClient.updateOrderStatus(order.id, 'SHIPPED')
       await orderClient.updateOrderStatus(order.id, 'COMPLETED')
 
-      try {
-        await orderClient.cancelOrder(order.id, 'Want refund')
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeDefined()
-      }
+      await expect(orderClient.cancelOrder(order.id, 'Want refund')).rejects.toThrow(/^HTTP 400 .*"code":"INVALID_STATE".*Cannot cancel order in status/)
 
       const unchangedOrder = await orderClient.getOrder(order.id)
       expect(unchangedOrder.status).toBe('COMPLETED')
